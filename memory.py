@@ -1,4 +1,5 @@
-
+import re
+from difflib import SequenceMatcher
 import os
 from dotenv import load_dotenv
 from hindsight_client import Hindsight
@@ -25,14 +26,47 @@ def save_incident(incident):
 
 
 # Retrieve historical incidents
-def find_similar_incidents(query):
+
+
+def find_similar_incidents(query, limit=10):
     with get_client() as client:
         result = client.recall(
             bank_id=BANK_ID,
             query=query
         )
 
-        return [memory.text for memory in result.results]
+        unique_memories = []
+        seen = []
+
+        for memory in result.results:
+            text = memory.text.strip()
+
+            normalized = text.lower().split("|")[0]
+
+            normalized = re.sub(
+                r"\b\d{4}-\d{2}-\d{2}\b",
+                "",
+                normalized
+            )
+
+            normalized = " ".join(normalized.split())
+
+            if not normalized:
+                continue
+
+            duplicate = any(
+                SequenceMatcher(
+                    None, normalized, previous
+                ).ratio() >= 0.90
+                for previous in seen
+            )
+
+            if not duplicate:
+                seen.append(normalized)
+                unique_memories.append(text)
+
+        return unique_memories[:limit]
+
 
 
 # Learn from feedback
