@@ -1,1 +1,2 @@
-
+hindsight-client
+python-dotenv
