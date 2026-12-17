@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # IncidentMind AI — Phase 1
 
 *Every incident remembered. Every resolution smarter.*
@@ -73,3 +74,7 @@ Backend: `gunicorn "app:create_app()"` with the same env vars (Render, Railway, 
 3. Runbooks, feedback, post-mortem learning
 4. Analytics, notifications, service health
 5. Integrations and deployment
+=======
+# IncidentMind-AI
+An AI-powered incident response agent that remembers past incidents, learns from resolution outcomes, and delivers context-aware troubleshooting recommendations using Hindsight memory.
+>>>>>>> 3eee4659107e97d6f33a83eab6487c17e4e31ee8
