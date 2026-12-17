@@ -1,1 +1,124 @@
-[]
+
+[
+  {
+    "incident_id": "INC-001",
+    "service": "Payment API",
+    "problem": "Payment API responding slowly with intermittent request failures",
+    "symptoms": ["Disk usage at 98%", "High response latency", "Request timeouts"],
+    "root_cause": "Excessive temporary log files consumed available disk space",
+    "resolution": "Removed unnecessary temporary files and configured log rotation",
+    "outcome": "success",
+    "category": "disk_space"
+  },
+  {
+    "incident_id": "INC-002",
+    "service": "Authentication API",
+    "problem": "Authentication service experiencing slow responses",
+    "symptoms": ["Disk usage at 96%", "Intermittent failures", "Increased response time"],
+    "root_cause": "Accumulation of temporary application logs",
+    "resolution": "Investigated disk usage, removed obsolete logs and configured log rotation",
+    "outcome": "success",
+    "category": "disk_space"
+  },
+  {
+    "incident_id": "INC-003",
+    "service": "Customer Database",
+    "problem": "Database connections frequently timing out",
+    "symptoms": ["Connection pool exhausted", "High database request volume", "Slow queries"],
+    "root_cause": "Database connection pool limit was insufficient for application demand",
+    "resolution": "Adjusted connection pool configuration and monitored connection usage",
+    "outcome": "success",
+    "category": "database"
+  },
+  {
+    "incident_id": "INC-004",
+    "service": "Inventory API",
+    "problem": "API requests returning HTTP 503 errors",
+    "symptoms": ["Service unavailable responses", "High CPU utilization", "Increased request queue"],
+    "root_cause": "Excessive request load overwhelmed the application workers",
+    "resolution": "Scaled application capacity and introduced request rate limiting",
+    "outcome": "success",
+    "category": "high_load"
+  },
+  {
+    "incident_id": "INC-005",
+    "service": "Notification Service",
+    "problem": "Users are not receiving email notifications",
+    "symptoms": ["Email delivery failures", "SMTP authentication errors", "Notification queue increasing"],
+    "root_cause": "Expired SMTP credentials",
+    "resolution": "Updated the email service credentials and verified delivery",
+    "outcome": "success",
+    "category": "authentication"
+  },
+  {
+    "incident_id": "INC-006",
+    "service": "Product Catalog API",
+    "problem": "API response times increased significantly",
+    "symptoms": ["Slow database queries", "High query execution time", "Database CPU utilization increased"],
+    "root_cause": "Missing database index on a frequently queried column",
+    "resolution": "Added an appropriate database index and monitored query performance",
+    "outcome": "success",
+    "category": "database_performance"
+  },
+  {
+    "incident_id": "INC-007",
+    "service": "Order Processing Service",
+    "problem": "Background order processing jobs are failing",
+    "symptoms": ["Repeated job failures", "Queue backlog increasing", "Worker error messages"],
+    "root_cause": "A recent application deployment introduced an incompatible configuration",
+    "resolution": "Restarting workers did not resolve the issue; configuration rollback was required",
+    "outcome": "failure",
+    "category": "deployment"
+  },
+  {
+    "incident_id": "INC-008",
+    "service": "User Profile Service",
+    "problem": "Users receive intermittent HTTP 401 errors",
+    "symptoms": ["Authentication failures", "Token validation errors", "Requests rejected"],
+    "root_cause": "Authentication token signing configuration was inconsistent across service instances",
+    "resolution": "Restarting the service alone did not resolve the issue; configuration synchronization was required",
+    "outcome": "failure",
+    "category": "authentication"
+  },
+  {
+    "incident_id": "INC-009",
+    "service": "Analytics Dashboard",
+    "problem": "Dashboard data is not updating",
+    "symptoms": ["Scheduled jobs not executing", "Stale dashboard information", "Scheduler errors"],
+    "root_cause": "Background scheduler was disabled after a deployment",
+    "resolution": "Re-enabled the scheduler and verified scheduled job execution",
+    "outcome": "success",
+    "category": "background_jobs"
+  },
+  {
+    "incident_id": "INC-010",
+    "service": "File Upload Service",
+    "problem": "Users cannot upload large files",
+    "symptoms": ["HTTP 413 errors", "Large upload requests rejected", "Small uploads working normally"],
+    "root_cause": "Reverse proxy request body size limit was too low",
+    "resolution": "Adjusted the request body size limit and tested uploads",
+    "outcome": "success",
+    "category": "configuration"
+  },
+  {
+    "incident_id": "INC-011",
+    "service": "Payment API",
+    "problem": "Payment requests failing intermittently",
+    "symptoms": ["External payment gateway timeouts", "Increased retry attempts", "Delayed transaction responses"],
+    "root_cause": "External payment gateway experienced temporary service degradation",
+    "resolution": "Increasing retry frequency did not solve the issue; the team monitored gateway availability and coordinated with the provider",
+    "outcome": "failure",
+    "category": "external_dependency"
+  },
+  {
+    "incident_id": "INC-012",
+    "service": "Logging Service",
+    "problem": "Application logs are no longer being collected",
+    "symptoms": ["Missing recent log entries", "Log collector errors", "Monitoring gaps"],
+    "root_cause": "Log collector configuration referenced an incorrect file path",
+    "resolution": "Corrected the log file path and verified log ingestion",
+    "outcome": "success",
+    "category": "logging"
+  }
+]
+
