@@ -10,3 +10,14 @@ __pycache__/
 .venv/
 *.pyc
 >>>>>>> 3eee4659107e97d6f33a83eab6487c17e4e31ee8
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.pyc
+dist/
+build/
+*.log
