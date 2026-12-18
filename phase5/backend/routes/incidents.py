@@ -1,3 +1,7 @@
+import os
+import json
+from services.hindsight_memory import save_incident
+from services.redact import redact
 import re
 from flask import Blueprint, current_app, g, request
 from pymongo import ReturnDocument
@@ -213,7 +217,13 @@ def resolve_incident(incident_id):
     add_event(cur["_id"], "resolved", "Incident resolved")
     audit("incident.resolve", "incident", cur["_id"])
     refresh_memory()
-    return ok({"incident": present(inc, user_names())})
+
+    memory_saved = retain_in_hindsight(inc)
+
+    return ok({
+        "incident": present(inc, user_names()),
+        "memory_saved": memory_saved
+    })
 
 
 @bp.delete("/<incident_id>")
@@ -244,3 +254,39 @@ def add_note(incident_id):
         raise ApiError("Write a note before saving", 422, {"message": "Note is empty"})
     add_event(inc["_id"], "note", message)
     return timeline(incident_id)
+
+def retain_in_hindsight(inc):
+    demo_org = os.getenv("HINDSIGHT_DEMO_ORG_ID", "").strip()
+
+    if not demo_org or str(g.org_id) != demo_org:
+        return False
+
+    fields = [
+        "incident_id",
+        "title",
+        "service",
+        "severity",
+        "environment",
+        "description",
+        "symptoms",
+        "root_cause",
+        "failed_attempts",
+        "troubleshooting_steps",
+        "successful_resolution"
+    ]
+
+    content = {
+        field: redact(str(inc.get(field) or ""))
+        for field in fields
+    }
+
+    content["outcome"] = "Resolved"
+
+    try:
+        save_incident(json.dumps(content))
+        return True
+    except Exception:
+        current_app.logger.warning(
+            "Hindsight retention failed"
+        )
+        return False
