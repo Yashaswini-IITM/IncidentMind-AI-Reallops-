@@ -110,6 +110,49 @@ export default function Copilot() {
 
             <div className="card p-4 space-y-2"><h3 className="font-medium">Recommended runbooks</h3>{r.runbooks?.length ? r.runbooks.map(b=><div key={b.id} className="rounded bg-white/5 p-2"><Link to="/runbooks" className="text-accent">{b.title}</Link><p>{b.resolution}</p><p className="text-xs text-muted">{b.success_count} successes · {b.failure_count} failures</p></div>):<p className="text-muted">No verified matching runbooks.</p>}</div>
             <div className="card p-4 space-y-2"><h3 className="font-medium">Rate this recommendation</h3><div className="flex flex-wrap gap-2">{['Helpful','Not helpful','Successful','Unsuccessful','Partially successful'].map(rating=><button key={rating} className="btn-ghost" onClick={async()=>{try{await api.post('/ai/feedback',{recommendation_id:r.recommendation_id,rating});toast.success('Feedback saved');}catch(e){toast.error(errMsg(e));}}}>{rating}</button>)}</div></div>
+<div className="card space-y-3 border-primary/30 p-4">
+  <h3 className="flex items-center gap-2 font-medium">
+    <Sparkles size={18} className="text-violet-400" />
+    Hindsight - Persistent Memory
+  </h3>
+
+  <p className="text-sm text-muted">
+    {r.hindsight_memory_count || 0} historical memories retrieved
+  </p>
+
+  {r.hindsight_memories?.length ? (
+    <ul className="space-y-2">
+      {r.hindsight_memories.map((memory, i) => (
+        <li
+          key={i}
+          className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-3 text-sm text-slate-300"
+        >
+          <p className="mb-1 text-xs font-medium text-violet-300">
+            Historical Memory {i + 1}
+          </p>
+          {memory}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p className="text-sm text-muted">
+      No Hindsight evidence returned.
+    </p>
+  )}
+
+  <p className="text-xs text-muted">
+  Powered by Hindsight Cloud.
+</p>
+
+<div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+  <p className="mb-1 font-medium">Memory Safety Notice</p>
+  Historical memories may contain outdated procedures or
+  superseded feedback. Verify current runbook versions
+  and incident records before applying recommendations.
+  Human approval is required.
+</div>
+</div>
+
             {r.hypotheses.map((h, i) => <Hypothesis key={i} h={h} byId={links} />)}
 
             <div className="card p-4">
@@ -138,7 +181,7 @@ export default function Copilot() {
             <div className="card p-4">
               <h3 className="mb-2 font-medium">Ask a follow-up</h3>
               <div className="mb-3 space-y-2">{chat.map((m, i) => (
-                <div key={i} className={`rounded-lg p-3 text-sm ${m.role === "user" ? "bg-primary/10" : "bg-white/5"}`}>{m.content}{!!m.citations?.length && <p className="mt-1 text-xs text-muted">Sources: {m.citations.join(", ")}</p>}</div>))}
+                <div key={i} className={`rounded-lg p-3 text-sm whitespace-pre-wrap ${m.role === "user" ? "bg-primary/10" : "bg-white/5"}`}>{m.content}{!!m.citations?.length && <p className="mt-1 text-xs text-muted">Sources: {m.citations.join(", ")}</p>}</div>))}
                 {chatBusy && <Skeleton className="h-12" />}</div>
               <form onSubmit={ask} className="flex gap-2"><input className="input" placeholder="e.g. What did we try last time that failed?" value={msg} onChange={(e) => setMsg(e.target.value)} aria-label="Follow-up question" /><button className="btn-primary px-3" disabled={chatBusy} aria-label="Send"><Send size={16} /></button></form>
             </div>
