@@ -8,4 +8,5 @@ gunicorn==22.0.0
 pytest==8.3.2
 mongomock==4.2.0.post1
 openai>=1.40,<2
-gunicorn
+hindsight-client
+python-dotenv

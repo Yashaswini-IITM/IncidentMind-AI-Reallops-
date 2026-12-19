@@ -1,3 +1,7 @@
+import os
+import json
+from flask import current_app
+from memory import find_similar_incidents, save_incident
 import re
 from flask import Blueprint, current_app, g, request
 from pymongo import ReturnDocument
@@ -279,6 +283,20 @@ def resolve_incident(incident_id):
     return ok({
         "incident": present(inc, user_names()),
         "hindsight_status": hindsight_status
+    memory_saved = False
+
+    if memory_enabled():
+        try:
+            remember_resolved_incident(inc)
+            memory_saved = True
+        except Exception:
+            current_app.logger.warning(
+                "Hindsight retention failed"
+            )
+
+    return ok({
+        "incident": present(inc, user_names()),
+        "memory_saved": memory_saved
     })
 
 
@@ -311,3 +329,69 @@ def add_note(incident_id):
         raise ApiError("Write a note before saving", 422, {"message": "Note is empty"})
     add_event(inc["_id"], "note", message)
     return timeline(incident_id)
+
+def memory_enabled():
+    demo_org = os.getenv("HINDSIGHT_DEMO_ORG_ID", "").strip()
+    return bool(demo_org) and str(g.org_id) == demo_org
+    demo_org = os.getenv("HINDSIGHT_DEMO_ORG_ID", "").strip()
+
+    print("Configured organization:", repr(demo_org), flush=True)
+    print("Logged-in organization:", repr(str(g.org_id)), flush=True)
+
+    return bool(demo_org) and str(g.org_id) == demo_org
+    demo_org = os.getenv("HINDSIGHT_DEMO_ORG_ID", "")
+    return bool(demo_org) and str(g.org_id) == demo_org
+
+
+@bp.get("/<incident_id>/memory")
+@auth_required(*WRITERS)
+def recall_incident_memory(incident_id):
+    inc = get_or_404(incident_id)
+
+    if not memory_enabled():
+        raise ApiError("Memory unavailable for this organization", 403)
+
+    query = f"""
+    Service: {inc.get('service', '')}
+    Title: {inc.get('title', '')}
+    Description: {inc.get('description', '')}
+    Errors: {inc.get('error_messages', '')}
+    Symptoms: {inc.get('symptoms', '')}
+    """
+
+    try:
+        memories = find_similar_incidents(query)
+
+        return ok({
+            "incident_id": inc["incident_id"],
+            "memories": memories,
+            "memory_count": len(memories)
+        })
+
+    except Exception:
+        current_app.logger.warning("Hindsight recall failed")
+        raise ApiError("Memory retrieval unavailable", 503)
+
+def remember_resolved_incident(inc):
+    content = {
+        "incident_id": inc.get("incident_id", ""),
+        "service": inc.get("service", ""),
+        "title": inc.get("title", ""),
+        "description": inc.get("description", ""),
+        "severity": inc.get("severity", ""),
+        "root_cause": inc.get("root_cause", ""),
+        "troubleshooting_steps": inc.get(
+            "troubleshooting_steps", ""
+        ),
+        "failed_attempts": inc.get(
+            "failed_attempts", ""
+        ),
+        "successful_resolution": inc.get(
+            "successful_resolution", ""
+        ),
+        "outcome": "Resolved"
+    }
+
+    return save_incident(
+        json.dumps(content, indent=2)
+    )

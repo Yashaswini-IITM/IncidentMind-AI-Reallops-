@@ -1,4 +1,5 @@
 import logging
+import certifi
 from pymongo import MongoClient, ASCENDING, DESCENDING
 
 log = logging.getLogger(__name__)
@@ -10,7 +11,11 @@ def init_db(app):
         import mongomock
         client = mongomock.MongoClient()
     else:
-        client = MongoClient(uri, serverSelectionTimeoutMS=5000)
+                client = MongoClient(
+            uri,
+            tlsCAFile=certifi.where(),
+            serverSelectionTimeoutMS=10000
+        )
     app.db = client[app.config["MONGO_DB"]]
     try:
         ensure_indexes(app.db)
