@@ -3,9 +3,11 @@ import json
 from flask import current_app
 from memory import find_similar_incidents, save_incident
 import re
-from flask import Blueprint, g, request
+from flask import Blueprint, current_app, g, request
 from pymongo import ReturnDocument
 
+from services import memory as memory_service
+from services.hindsight_service import retain_incident
 from utils import ApiError, audit, auth_required, body, clean_text, db, now, ok, oid
 
 bp = Blueprint("incidents", __name__, url_prefix="/api/incidents")
@@ -29,6 +31,14 @@ def user_names():
 def present(inc, names):
     inc["assignee"] = {"id": inc["assigned_to"], "name": names.get(inc["assigned_to"], "Unknown")} if inc.get("assigned_to") else None
     return inc
+
+
+def refresh_memory():
+    """Keep persistent memory in step with incidents; never let an AI-provider problem block incident work."""
+    try:
+        memory_service.sync_org(g.org_id)
+    except Exception as exc:  # noqa: BLE001
+        current_app.logger.warning("Memory sync skipped: %s", exc)
 
 
 def get_or_404(incident_id):
@@ -181,31 +191,98 @@ def update_incident(incident_id):
     if not events:
         add_event(cur["_id"], "update", "Incident details updated")
     audit("incident.update", "incident", cur["_id"], {"fields": [k for k in changed if k != "updated_at"]})
+    if inc["status"] in ("Resolved", "Closed"):
+        refresh_memory()
     return ok({"incident": present(inc, names)})
+
 
 
 @bp.post("/<incident_id>/resolve")
 @auth_required(*WRITERS)
 def resolve_incident(incident_id):
     cur = get_or_404(incident_id)
+
     if cur["status"] in ("Resolved", "Closed"):
         raise ApiError("Incident is already resolved", 409)
+
     data, errors = body(), {}
-    out = {f: clean_text(data.get(f), TEXT_FIELDS[f]) for f in
-           ("root_cause", "successful_resolution", "troubleshooting_steps", "failed_attempts")}
-    for f, label in (("root_cause", "Describe the verified root cause"), ("successful_resolution", "Describe what fixed it")):
+
+    out = {
+        f: clean_text(data.get(f), TEXT_FIELDS[f])
+        for f in (
+            "root_cause",
+            "successful_resolution",
+            "troubleshooting_steps",
+            "failed_attempts"
+        )
+    }
+
+    for f, label in (
+        ("root_cause", "Describe the verified root cause"),
+        ("successful_resolution", "Describe what fixed it")
+    ):
         if len(out[f]) < 5:
             errors[f] = label
+
     if errors:
         raise ApiError("Validation failed", 422, errors)
+
     ts = now()
-    out.update({"status": "Resolved", "resolved_at": ts, "updated_at": ts,
-                "acknowledged_at": cur.get("acknowledged_at") or ts})
-    inc = db().incidents.find_one_and_update({"_id": cur["_id"]}, {"$set": out}, return_document=ReturnDocument.AFTER)
-    add_event(cur["_id"], "root_cause", f"Root cause identified: {out['root_cause'][:200]}")
-    add_event(cur["_id"], "resolved", "Incident resolved")
+
+    out.update({
+        "status": "Resolved",
+        "resolved_at": ts,
+        "updated_at": ts,
+        "acknowledged_at": cur.get("acknowledged_at") or ts
+    })
+
+    inc = db().incidents.find_one_and_update(
+        {"_id": cur["_id"], "org_id": g.org_id},
+        {"$set": out},
+        return_document=ReturnDocument.AFTER
+    )
+
+    add_event(
+        cur["_id"],
+        "root_cause",
+        f"Root cause identified: {out['root_cause'][:200]}"
+    )
+
+    add_event(
+        cur["_id"],
+        "resolved",
+        "Incident resolved"
+    )
+
     audit("incident.resolve", "incident", cur["_id"])
 
+    # Existing memory synchronization
+    refresh_memory()
+
+    # NEW: Hindsight persistent memory integration
+    hindsight_status = "not_stored"
+
+    try:
+        retain_incident(inc)
+
+        hindsight_status = "stored"
+
+        current_app.logger.info(
+            "Incident %s submitted to Hindsight",
+            inc["incident_id"]
+        )
+
+    except Exception as exc:
+        hindsight_status = "failed"
+
+        current_app.logger.warning(
+            "Hindsight retention failed: %s",
+            type(exc).__name__
+        )
+
+    return ok({
+        "incident": present(inc, user_names()),
+        "hindsight_status": hindsight_status
     memory_saved = False
 
     if memory_enabled():
@@ -230,7 +307,9 @@ def delete_incident(incident_id):
     cur = get_or_404(incident_id)
     db().incidents.delete_one({"_id": cur["_id"]})
     db().incident_timelines.delete_many({"incident_id": cur["_id"]})
+    db().incident_memories.update_many({"org_id": g.org_id, "incident_ref": cur["_id"]}, {"$set": {"status": "deleted"}, "$unset": {"embedding": ""}})
     audit("incident.delete", "incident", cur["_id"], {"incident_id": cur["incident_id"]})
+    refresh_memory()
     return ok({"deleted": True})
 
 

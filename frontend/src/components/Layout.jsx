@@ -3,19 +3,17 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { LayoutDashboard, Siren, Bot, Brain, BookOpen, FileText, Activity, BarChart3, Bell, Settings, Menu, PanelLeftClose, PanelLeftOpen, Search, Sparkles, LogOut } from "lucide-react";
 import { useAuth } from "../AuthContext";
-import { useToast } from "./Toast";
 
 const NAV = [
   ["/dashboard", "Overview", LayoutDashboard], ["/incidents", "Incidents", Siren],
-  ["/copilot", "AI Copilot", Bot, "Phase 2"], ["/memory", "Incident Memory", Brain, "Phase 2"],
-  ["/runbooks", "Runbooks", BookOpen, "Phase 3"], ["/postmortems", "Post-Mortems", FileText, "Phase 3"],
-  ["/health", "Service Health", Activity, "Phase 4"], ["/analytics", "Analytics", BarChart3, "Phase 4"],
-  ["/notifications", "Notifications", Bell, "Phase 4"], ["/settings", "Settings", Settings, "Phase 4"],
+  ["/copilot", "AI Copilot", Bot], ["/memory", "Incident Memory", Brain],
+  ["/runbooks", "Runbooks", BookOpen], ["/postmortems", "Post-Mortems", FileText],
+  ["/health", "Service Health", Activity], ["/analytics", "Analytics", BarChart3],
+  ["/notifications", "Notifications", Bell], ["/settings", "Settings", Settings],
 ];
 
 export default function Layout() {
   const { user, org, logout } = useAuth();
-  const toast = useToast();
   const nav = useNavigate();
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(false);
@@ -74,7 +72,7 @@ export default function Layout() {
             <Search size={16} className="absolute left-3 top-2.5 text-slate-500" />
             <input className="input pl-9" placeholder="Search incidents…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search incidents" />
           </form>
-          <button className="btn-ghost ml-auto" onClick={() => toast.info("The AI assistant arrives in Phase 2.")}>
+          <button className="btn-ghost ml-auto" onClick={() => nav("/copilot")}>
             <Sparkles size={16} className="text-primary" /><span className="hidden sm:inline">Ask AI</span>
           </button>
         </header>
