@@ -206,6 +206,36 @@ def resolve_incident(incident_id):
     add_event(cur["_id"], "resolved", "Incident resolved")
     audit("incident.resolve", "incident", cur["_id"])
 
+   
+    # Existing memory synchronization
+    refresh_memory()
+
+    # Hindsight persistent memory integration
+    hindsight_status = "not_stored"
+    memory_saved = False
+
+    try:
+        retain_incident(inc)
+
+        hindsight_status = "stored"
+        memory_saved = True
+
+        current_app.logger.info(
+            "Incident %s submitted to Hindsight",
+            inc["incident_id"]
+        )
+
+    except Exception as exc:
+        hindsight_status = "failed"
+
+        current_app.logger.warning(
+            "Hindsight retention failed: %s",
+            type(exc).__name__
+        )
+
+    return ok({
+        "incident": present(inc, user_names()),
+        "hindsight_status": hindsight_status,
     memory_saved = False
 
     if memory_enabled():

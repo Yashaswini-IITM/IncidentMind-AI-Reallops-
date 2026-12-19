@@ -2,7 +2,7 @@ Flask==3.0.3
 Flask-Cors==4.0.1
 Flask-Limiter==3.8.0
 PyMongo==4.20.3
-certifi==2024.12.5
+certifi>=2024.12.14
 PyJWT==2.9.0
 python-dotenv==1.0.1
 gunicorn==22.0.0
@@ -10,3 +10,4 @@ pytest==8.3.2
 mongomock==4.2.0.post1
 hindsight-client
 python-dotenv
+openai>=1.40,<2
