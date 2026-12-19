@@ -20,6 +20,7 @@ def init_db(app):
 
 def ensure_indexes(db):
     db.users.create_index("email", unique=True)
+    db.organizations.create_index("webhook_hash", unique=True, sparse=True)
     db.users.create_index("org_id")
     db.services.create_index([("org_id", ASCENDING), ("name", ASCENDING)], unique=True)
     db.incidents.create_index([("org_id", ASCENDING), ("number", ASCENDING)], unique=True)
@@ -28,3 +29,11 @@ def ensure_indexes(db):
     db.incidents.create_index([("org_id", ASCENDING), ("created_at", DESCENDING)])
     db.incident_timelines.create_index([("incident_id", ASCENDING), ("created_at", ASCENDING)])
     db.audit_logs.create_index([("org_id", ASCENDING), ("created_at", DESCENDING)])
+    db.incident_memories.create_index([("org_id", ASCENDING), ("type", ASCENDING), ("status", ASCENDING)])
+    db.incident_memories.create_index([("org_id", ASCENDING), ("incident_ref", ASCENDING)])
+    db.incident_memories.create_index([("org_id", ASCENDING), ("pattern_key", ASCENDING)])
+    db.ai_recommendations.create_index([("org_id", ASCENDING), ("created_at", DESCENDING)])
+    db.postmortems.create_index([('org_id', ASCENDING), ('incident_ref', ASCENDING)], unique=True)
+    db.runbooks.create_index([('org_id', ASCENDING), ('status', ASCENDING)])
+    db.feedback.create_index([('org_id', ASCENDING), ('similar_ids', ASCENDING)])
+    db.notifications.create_index([('org_id', ASCENDING), ('user_id', ASCENDING), ('key', ASCENDING)], unique=True)

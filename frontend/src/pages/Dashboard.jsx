@@ -54,8 +54,8 @@ export default function Dashboard() {
         <Kpi icon={Repeat} label="Recurrence rate" value={pct(k.recurrence_rate)} hint="Repeat service + root cause" color="text-accent" />
         <Kpi icon={Timer} label="MTTR" value={fmtDuration(k.mttr_minutes)} hint="Mean time to resolve" color="text-accent" />
         <Kpi icon={Clock} label="MTTA" value={fmtDuration(k.mtta_minutes)} hint="Mean time to acknowledge" color="text-accent" />
-        <Kpi icon={Brain} label="Historical incidents retrieved" value={k.historical_retrieved} hint="Starts in Phase 2" />
-        <Kpi icon={Sparkles} label="Successful AI recommendations" value={k.successful_ai_recommendations} hint="Starts in Phase 2–3" />
+        <Kpi icon={Brain} label="Historical incidents retrieved" value={k.historical_retrieved} hint="Across Copilot analyses" />
+        <Kpi icon={Sparkles} label="Successful AI recommendations" value={k.successful_ai_recommendations} hint="Needs feedback (Phase 3)" />
         <Kpi icon={BookOpen} label="Available runbooks" value={k.available_runbooks} hint="Starts in Phase 3" />
       </div>
 
@@ -66,7 +66,7 @@ export default function Dashboard() {
         <div className="card flex flex-col p-4">
           <h3 className="mb-3 flex items-center gap-2 text-sm font-medium"><Lightbulb size={16} className="text-warn" />Data insights</h3>
           {d.insights.length ? <ul className="space-y-2 text-sm text-slate-300">{d.insights.map((t) => <li key={t} className="rounded-lg bg-white/5 p-2">{t}</li>)}</ul> : <p className="text-sm text-muted">Insights appear once incidents exist.</p>}
-          <p className="mt-auto pt-3 text-xs text-muted">Rule-based from your stored incidents. AI-generated insights arrive in Phase 2.</p>
+          <p className="mt-auto pt-3 text-xs text-muted">Rule-based from your stored incidents. LLM-written insights are not part of this build.</p>
         </div>
       </div>
 
@@ -81,7 +81,7 @@ export default function Dashboard() {
           <ResponsiveContainer><LineChart data={d.resolution_trend}><CartesianGrid stroke="#1F2937" vertical={false} /><XAxis dataKey="date" tick={tick} tickFormatter={(v) => v.slice(5)} minTickGap={24} /><YAxis tick={tick} /><Tooltip {...tip} /><Line dataKey="hours" stroke="#F59E0B" dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer></Chart>
         <div className="card p-4"><h3 className="mb-3 text-sm font-medium">Recurring incident patterns</h3>
           {d.recurring.length ? <ul className="space-y-2 text-sm">{d.recurring.map((r) => <li key={r.service + r.root_cause} className="rounded-lg bg-white/5 p-2"><span className="font-medium">{r.service}</span> <span className="text-muted">× {r.count}</span><p className="text-slate-300 first-letter:uppercase">{r.root_cause}</p></li>)}</ul> : <p className="py-10 text-center text-sm text-muted">No repeated root causes yet</p>}</div>
-        <div className="card p-4"><h3 className="mb-3 text-sm font-medium">AI recommendation acceptance rate</h3><p className="py-10 text-center text-sm text-muted">No AI recommendations yet. Available once the Copilot ships in Phase 2.</p></div>
+        <div className="card p-4"><h3 className="mb-3 text-sm font-medium">AI recommendation acceptance rate</h3><p className="py-10 text-center text-sm text-muted">Acceptance is measured from engineer feedback, which arrives in Phase 3.</p></div>
       </div>
 
       <div className="card overflow-x-auto p-4">
