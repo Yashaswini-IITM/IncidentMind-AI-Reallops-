@@ -54,10 +54,9 @@ def dashboard():
         "mttr_minutes": mean_minutes((i["created_at"], i["resolved_at"]) for i in resolved),
         "mtta_minutes": mean_minutes((i["created_at"], i["acknowledged_at"]) for i in incs),
         "recurrence_rate": round(100 * repeats / with_cause, 1) if with_cause else None,
-        "available_runbooks": db().runbooks.count_documents({"org_id": org, "status": "verified"}),
-        "historical_retrieved": next(iter(db().ai_recommendations.aggregate([{"$match": {"org_id": org}}, {"$group": {"_id": None, "n": {"$sum": "$retrieved_count"}}}])), {}).get("n", 0),
-        "memory_items": db().incident_memories.count_documents({"org_id": org, "status": "active"}),
-        "successful_ai_recommendations": db().feedback.count_documents({"org_id": org, "rating": "Successful", "recommendation_id": {"$exists": True}}),
+        "available_runbooks": db().runbooks.count_documents({"org_id": org}),
+        "historical_retrieved": db().ai_recommendations.count_documents({"org_id": org}),
+        "successful_ai_recommendations": db().feedback.count_documents({"org_id": org, "rating": "successful"}),
     }
 
     day_keys = [(since + timedelta(days=n + 1)).date() for n in range(days)]

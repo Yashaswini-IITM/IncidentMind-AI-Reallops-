@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Bot, CheckCircle2, Edit3, MessageSquarePlus, Trash2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Edit3, MessageSquarePlus, Trash2 } from "lucide-react";
 import api, { errMsg } from "../api";
 import { useAuth } from "../AuthContext";
 import IncidentForm from "../components/IncidentForm";
@@ -12,7 +12,7 @@ const Block = ({ title, text, mono }) => text ? (
   <div><h3 className="mb-1 text-sm font-medium text-slate-300">{title}</h3><pre className={`whitespace-pre-wrap break-words rounded-lg bg-navy p-3 text-sm ${mono ? "font-mono text-xs" : "font-sans"}`}>{text}</pre></div>
 ) : null;
 
-const dot = { detected: "bg-danger", acknowledged: "bg-warn", status_change: "bg-primary", assignment: "bg-accent", note: "bg-slate-400", root_cause: "bg-violet-400", resolved: "bg-success", update: "bg-slate-500", ai_recommendation: "bg-primary" };
+const dot = { detected: "bg-danger", acknowledged: "bg-warn", status_change: "bg-primary", assignment: "bg-accent", note: "bg-slate-400", root_cause: "bg-violet-400", resolved: "bg-success", update: "bg-slate-500" };
 
 export default function IncidentDetail() {
   const { id } = useParams();
@@ -60,7 +60,6 @@ export default function IncidentDetail() {
         </div>
         {canWrite && (
           <div className="flex flex-wrap gap-2">
-            <Link to={`/copilot?incident=${inc.id}`} className="btn-ghost"><Bot size={16} />Ask Copilot</Link>
             {!done && <button className="btn-primary" onClick={() => setModal("resolve")}><CheckCircle2 size={16} />Resolve</button>}
             <button className="btn-ghost" onClick={() => setModal("edit")}><Edit3 size={16} />Edit</button>
             {isAdmin && <button className="btn-danger" onClick={() => setModal("delete")}><Trash2 size={16} />Delete</button>}
