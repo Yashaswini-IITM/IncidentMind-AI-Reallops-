@@ -6,6 +6,11 @@ import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import Incidents from "./pages/Incidents";
 import IncidentDetail from "./pages/IncidentDetail";
+import Copilot from "./pages/Copilot";
+import Learning from "./pages/Learning";
+import Memory from "./pages/Memory";
+import Settings from "./pages/Settings";
+import {Analytics,Health,Notifications} from "./pages/Operations";
 
 function Protected({ children }) {
   const { user, loading } = useAuth();
@@ -23,6 +28,14 @@ export default function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/incidents" element={<Incidents />} />
         <Route path="/incidents/:id" element={<IncidentDetail />} />
+        <Route path="/copilot" element={<Copilot />} />
+        <Route path="/runbooks" element={<Learning key="runbooks" />} />
+        <Route path="/postmortems" element={<Learning key="reports" reports />} />
+        <Route path="/memory" element={<Memory />} />
+        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/health" element={<Health />} />
+        <Route path="/notifications" element={<Notifications />} />
+        <Route path="/settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
