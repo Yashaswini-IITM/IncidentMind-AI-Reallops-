@@ -7,7 +7,6 @@ from datetime import timedelta
 from werkzeug.security import generate_password_hash
 
 from app import create_app
-from services import llm, memory
 from utils import DEFAULT_SERVICES, now
 
 DEMO_PASSWORD = "Demo@1234"
@@ -56,7 +55,7 @@ def main():
         db = app.db
         old = db.organizations.find_one({"is_demo": True})
         if old:
-            for col in ("incidents", "incident_timelines", "services", "users", "audit_logs", "incident_memories", "ai_recommendations", "runbooks", "runbook_versions", "postmortems", "feedback"):
+            for col in ("incidents", "incident_timelines", "services", "users", "audit_logs"):
                 db[col].delete_many({"org_id": old["_id"]})
             db.organizations.delete_one({"_id": old["_id"]})
         random.seed(42)
@@ -112,12 +111,6 @@ def main():
             db.incident_timelines.insert_many([{"org_id": org_id, "incident_id": inc_id, "type": t, "message": m, "meta": {},
                                                 "actor_id": str(who["_id"]), "actor_name": who["name"], "created_at": at} for at, t, m in events])
         db.organizations.update_one({"_id": org_id}, {"$set": {"incident_seq": len(plan)}})
-        db.incident_memories.delete_many({"org_id": org_id})
-        db.ai_recommendations.delete_many({"org_id": org_id})
-        for svc, sev, title, desc, err, symptoms, cause, fix, failed, impact in S:
-            db.runbooks.insert_one({"org_id":org_id,"title":title+" response","services":svc,"description":desc,"resolution":fix,"troubleshooting_steps":"Review symptoms and confirm root cause before applying any fix.","verification_steps":"Confirm service recovery and review error rates.","rollback":"Use the team's approved rollback plan.","status":"verified","version":1,"author":"Synthetic demo","success_count":0,"failure_count":0,"created_at":t0,"updated_at":t0,"last_verified_at":t0})
-        n_mem = memory.sync_org(org_id)
-        print(f"Built {n_mem} memory records ({llm.mode()} mode, {llm.model_tag()}).")
         print(f"Seeded {len(plan)} incidents, {len(DEFAULT_SERVICES)} services, {len(USERS)} users.")
         for _, email, role in USERS:
             print(f"  {role:9} {email}  /  {DEMO_PASSWORD}")
